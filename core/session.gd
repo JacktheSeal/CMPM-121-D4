@@ -10,9 +10,13 @@ var food_position: Vector2i  # stores the positions food are currently at
 var valid_food_position: bool = true
 var rng: RandomNumberGenerator
 var score: int
+var started: bool
+var game_over: bool
 
 
 func _init(grid_size: Vector2i) -> void:
+	game_over = false
+	started = false
 	board = Board.bordered(grid_size)
 	dragon = Dragon.new(grid_size)
 	rng = RandomNumberGenerator.new()
@@ -26,12 +30,28 @@ func _init(grid_size: Vector2i) -> void:
 ## own body and with solid tiles (board.is_solid). Each needs the dragon and something
 ## else, which is why they go here rather than in Dragon.tick.
 func tick() -> void:
-	dragon.tick()
+	# stop game if death
+	if game_over:
+		return
 
-	if valid_food_position && dragon.body[0] == food_position:
+	# await for first imput (is set true in main.gd _unhandled_input)
+	if !started:
+		return
+
+	# update dragon
+	dragon.tick()
+	var dragon_head = dragon.body[0]
+
+	# look for food and eat it if their
+	if valid_food_position && dragon_head == food_position:
 		score += 1
-		dragon.grow(1) # controlls how much it grows, probably replace latter so its not magic number
+		dragon.grow(1)
 		spawn_food()
+
+	# check for death
+	if board.is_solid(dragon_head) || dragon.body.rfind(dragon_head) > 0:
+		# trigger game over
+		game_over = true
 
 
 func spawn_food() -> void:
@@ -51,3 +71,8 @@ func spawn_food() -> void:
 		var index = rng.randi_range(0, free_cells.size() - 1)
 		food_position = free_cells[index]
 		#update whatever visuals for food here probably
+
+
+func queue_turn(direction: Vector2i) -> void:
+	started = true
+	dragon.turn(direction)

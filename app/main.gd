@@ -20,6 +20,7 @@ var _clock := 0.0
 var _food_node := MeshInstance3D.new()
 var _hud_layer := CanvasLayer.new()
 var _score_label := Label.new()
+var _game_over_label := Label.new()
 
 
 func _ready() -> void:
@@ -34,12 +35,21 @@ func _ready() -> void:
 
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
 func _unhandled_input(event: InputEvent) -> void:
+	if session.game_over:
+		if event.is_action_pressed("ui_accept"):
+			_restart_game()
+		return
+
 	for action in DIRECTIONS:
 		if event.is_action_pressed(action):
-			session.dragon.turn(DIRECTIONS[action])
+			session.queue_turn(DIRECTIONS[action])
 
 
 func _process(delta: float) -> void:
+	if session.game_over:
+		_draw_game_over()
+		return
+
 	_clock += delta
 	while _clock >= TICK_SECONDS:
 		_clock -= TICK_SECONDS
@@ -97,13 +107,49 @@ func _draw_food() -> void:
 
 
 func _setup_hud() -> void:
-	_score_label.position = Vector2(16, 16)
+	# score tracker top left
+	_score_label.position = Vector2(24, 18)
+	_score_label.add_theme_font_size_override("font_size", 32)
+	_score_label.add_theme_color_override("font_color", Color("fff4d6"))
+	_score_label.add_theme_color_override("font_outline_color", Color("1b1614"))
+	_score_label.add_theme_constant_override("outline_size", 6)
 	_hud_layer.add_child(_score_label)
+
+	# game over text
+	_game_over_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_game_over_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_game_over_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_game_over_label.add_theme_font_size_override("font_size", 36)
+	_game_over_label.add_theme_color_override("font_color", Color("ffd6b0"))
+	_game_over_label.add_theme_color_override("font_outline_color", Color("181210"))
+	_game_over_label.add_theme_constant_override("outline_size", 8)
+	_game_over_label.visible = false
+	_hud_layer.add_child(_game_over_label)
+
 	add_child(_hud_layer)
 
 
 func _draw_hud() -> void:
+	_score_label.visible = not session.game_over
 	_score_label.text = "Score: %d" % session.score
+
+
+func _draw_game_over() -> void:
+	_score_label.visible = false
+	_game_over_label.visible = true
+	_game_over_label.text = (
+		"Crashed!\nFinal Score: %d\nPress Enter or Space to play again" % session.score
+	)
+
+
+func _restart_game() -> void:
+	session = Session.new(GRID)
+	_clock = 0.0
+	_game_over_label.visible = false
+	camera.position = _center(session.dragon.body[0]) + CAMERA_OFFSET
+	_draw_dragon()
+	_draw_food()
+	_draw_hud()
 
 
 func _center(cell: Vector2i) -> Vector3:
