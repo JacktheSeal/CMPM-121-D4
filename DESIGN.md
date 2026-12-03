@@ -65,4 +65,4 @@ versions we run (Godot 4.7, Blender 5.2). Add a row when a decision depends on o
 
 | Claim | Source (link) | How we checked it |
 | --- | --- | --- |
-| _what the tool does_ | _manual page or source file_ | _what we ran or looked at_ |
+| Metallic Material Property | [The importer supports Metal/Rough PBR (core glTF), Spec/Gloss PBR (KHR_materials_pbrSpecularGlossiness) and some extension materials.](https://docs.blender.org/manual/en/5.2/addons/scene_gltf2.html) | We built the material with and without the property and noted that the metallic effect was added when added to the code.
