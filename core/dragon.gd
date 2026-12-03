@@ -35,3 +35,11 @@ func tick() -> void:
 	var head := body[0] + heading
 	body.push_front(Vector2i(posmod(head.x, size.x), posmod(head.y, size.y)))
 	body.pop_back()
+
+
+func grow(amount: int) -> void:
+	if amount <= 0 or body.is_empty():
+		return
+	var tail = body.back()
+	for _i in amount:
+		body.append(tail)

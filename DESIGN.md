@@ -24,6 +24,8 @@ already here from the starter; keep them accurate as you change things.
 
 | Word | Meaning | In code |
 | --- | --- | --- |
+| food | used to represent what the dragon eats to grow in length | __________ |
+| qued_growth | used to represent dragon length that has not been displayed yet | `int` |
 | cell | one square of the grid | `Vector2i` |
 | session | one run at the game, from the first tick until it ends; owns the board and the dragon | `Session` in `core/session.gd` |
 | tick | one step of the rules; the dragon moves one cell | `Session.tick()`, `Dragon.tick()` |

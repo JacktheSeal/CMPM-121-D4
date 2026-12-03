@@ -17,12 +17,19 @@ var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (
 var segments: Array[MeshInstance3D] = []
 var camera := Camera3D.new()
 var _clock := 0.0
+var _food_node := MeshInstance3D.new()
+var _hud_layer := CanvasLayer.new()
+var _score_label := Label.new()
 
 
 func _ready() -> void:
 	meshes = Stage.load_kit()
 	_build_stage()
+	_setup_food()
+	_setup_hud()
 	_draw_dragon()
+	_draw_food()
+	_draw_hud()
 
 
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
@@ -38,6 +45,8 @@ func _process(delta: float) -> void:
 		_clock -= TICK_SECONDS
 		session.tick()
 		_draw_dragon()
+		_draw_food()
+		_draw_hud()
 	_follow(delta)
 
 
@@ -71,6 +80,30 @@ func _draw_dragon() -> void:
 		segment.mesh = meshes[Kit.Piece.keys()[placed[i][0]].to_lower()]
 		segment.position = _center(cell)
 		segment.rotation.y = placed[i][1] * PI / 2
+
+
+func _setup_food() -> void:
+	if "food" in meshes:
+		_food_node.mesh = meshes["food"]
+	else:
+		push_warning("The kit has no piece named food; run deno task art")
+	add_child(_food_node)
+
+
+func _draw_food() -> void:
+	_food_node.visible = session.valid_food_position
+	if session.valid_food_position:
+		_food_node.position = _center(session.food_position)
+
+
+func _setup_hud() -> void:
+	_score_label.position = Vector2(16, 16)
+	_hud_layer.add_child(_score_label)
+	add_child(_hud_layer)
+
+
+func _draw_hud() -> void:
+	_score_label.text = "Score: %d" % session.score
 
 
 func _center(cell: Vector2i) -> Vector3:
