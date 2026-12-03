@@ -5,8 +5,7 @@ to learn where your project is headed. Replace each _italic prompt_.
 
 ## Target
 
-_One or two sentences: what is this creature, what does it eat, where does it live,
-and what should playing feel like?_
+The main creature of this game is a **sea serpent**, who lives in the **deep blue ocean** and preys upon **boats** that happen to cross its path. Playing should feel like you're snatching up boats one by one, ruling the seas as its king.
 
 ## Menu choices
 
