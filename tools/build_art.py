@@ -96,9 +96,13 @@ def make_materials():
         "s": pbr_material("LightWater", "#4c4cdb", roughness=0.85),
         "t": pbr_material("DarkWater", "#34328D", roughness=0.9),
         "w": pbr_material("Waves", "#11276f", roughness=0.9),
+        "q": pbr_material("block","#390a45", roughness=0.9),
         "r": pbr_material("WhiteGlow", "#d9d9d9", metallic=0.1, roughness=0.3, emission="#d6d6d6", strength=2.8),
         "@": pbr_material("DarkOak", "#3c2f1e", metallic=0.1, roughness=0.5),
         "!": pbr_material("LightOak", "#5c3f2e", metallic=0.1, roughness=0.5),
+        "m": pbr_material("Magnet", "#A6A6A6", metallic=0.1, roughness=0.5, emission="#D4D4D4", strength=2.8),
+        "b": pbr_material("MetallicBlue", "#0000FF", metallic=1.0, roughness=0.3, emission="#0000FF", strength=2.8),
+        "c": pbr_material("MetallicRed", "#FF0000", metallic=1.0, roughness=0.3, emission="#FF0000", strength=2.8),
     })
 
 
@@ -224,6 +228,14 @@ def build_wall(bm):
         wwww
         """] * 3)
 
+def build_block(bm):
+    voxels(bm, ["""
+        qqqq
+        qqqq
+        qqqq
+        qqqq
+        """] * 3)
+
 def build_food(bm):
     voxels(bm, ["""
         ....
@@ -251,6 +263,51 @@ def build_food(bm):
         ....
         """])
 
+def build_doubleUp(bm):
+    voxels(bm, ["""
+        .rr.
+        r..r
+        ..r.
+        .r..
+        rrrr
+        """, """
+        .rr.
+        r..r
+        ..r.
+        .r..
+        rrrr
+        """])
+
+def build_magnet(bm):
+    voxels(bm, ["""
+        ....
+        b..c
+        m..m
+        m..m
+        .mm.
+        """, """
+        ....
+        b..c
+        m..m
+        m..m
+        .mm.
+        """])
+
+def build_speedBoost(bm):
+    voxels(bm, ["""
+        .rrr
+        r...
+        rrrr
+        ..rr
+        rrr.
+        """, """
+        .rrr
+        r...
+        rrrr
+        ..rr
+        rrr.
+        """])
+
 
 PIECES = {  # the dragon kit; the game finds each mesh by these names
     "head": build_head,
@@ -261,9 +318,16 @@ PIECES = {  # the dragon kit; the game finds each mesh by these names
 TILES = {  # one entry per kind in core/board.gd's TILES; a new kind is one builder and one line
     "floor": build_floor,
     "wall": build_wall,
+    "block": build_block,
 }
 FOOD = {
     "food": build_food,
+}
+
+POWERUPS = {
+    "doubleUp": build_doubleUp,
+    "magnet": build_magnet,
+    "speedBoost": build_speedBoost,
 }
 
 
@@ -300,7 +364,7 @@ def lay_out_kit(scene):
     """One row per registry, so a GLB viewer shows a tidy catalog instead of every piece
     stacked on the origin. Each mesh is still modeled around its own cell's center."""
     spacing = 1.5
-    for row, registry in enumerate([PIECES, TILES, FOOD]):
+    for row, registry in enumerate([PIECES, TILES, FOOD, POWERUPS]):
         for column, (name, build) in enumerate(registry.items()):
             make_object(scene, name, build, location=(column * spacing, -row * spacing, 0))
 

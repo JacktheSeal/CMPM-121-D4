@@ -16,6 +16,11 @@ var session := Session.new(GRID)
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segments: Array[MeshInstance3D] = []
 var camera := Camera3D.new()
+var double_up_node := MeshInstance3D.new()
+var magnet_node := MeshInstance3D.new()
+var speed_boost_node := MeshInstance3D.new()
+var game_number: int = 0
+var stage: Stage
 var _clock := 0.0
 var _food_node := MeshInstance3D.new()
 var _hud_layer := CanvasLayer.new()
@@ -27,9 +32,11 @@ func _ready() -> void:
 	meshes = Stage.load_kit()
 	_build_stage()
 	_setup_food()
+	_setup_powerups()
 	_setup_hud()
 	_draw_dragon()
 	_draw_food()
+	_draw_powerups()
 	_draw_hud()
 
 
@@ -51,18 +58,20 @@ func _process(delta: float) -> void:
 		return
 
 	_clock += delta
-	while _clock >= TICK_SECONDS:
-		_clock -= TICK_SECONDS
+	while _clock >= TICK_SECONDS / session.get_tick_multiplier():
+		_clock -= TICK_SECONDS / session.get_tick_multiplier()
 		session.tick()
 		_draw_dragon()
 		_draw_food()
+		_draw_powerups()
 		_draw_hud()
 	_follow(delta)
 
 
 ## Sky, light, and tiles live in app/stage.gd; the camera follows the head.
 func _build_stage() -> void:
-	add_child(Stage.new(session.board.tiles, meshes))
+	stage = Stage.new(session.board.tiles, meshes)
+	add_child(stage)
 	add_child(camera)
 	camera.position = _center(session.dragon.body[0]) + CAMERA_OFFSET
 
@@ -106,6 +115,37 @@ func _draw_food() -> void:
 		_food_node.position = _center(session.food_position)
 
 
+func _setup_powerups() -> void:
+	if "doubleUp" in meshes:
+		double_up_node.mesh = meshes["doubleUp"]
+	if "magnet" in meshes:
+		magnet_node.mesh = meshes["magnet"]
+	if "speedBoost" in meshes:
+		speed_boost_node.mesh = meshes["speedBoost"]
+	else:
+		push_warning("The kit is missing a powerup mesh; run deno task art")
+	add_child(double_up_node)
+	add_child(magnet_node)
+	add_child(speed_boost_node)
+
+
+func _draw_powerups() -> void:
+	double_up_node.visible = session.valid_powerup_position && session.next_powerup == "doubleUp"
+	magnet_node.visible = session.valid_powerup_position && session.next_powerup == "magnet"
+	speed_boost_node.visible = (
+		session.valid_powerup_position && session.next_powerup == "speedBoost"
+	)
+
+	if session.valid_powerup_position:
+		match session.next_powerup:
+			"doubleUp":
+				double_up_node.position = _center(session.powerup_position)
+			"magnet":
+				magnet_node.position = _center(session.powerup_position)
+			"speedBoost":
+				speed_boost_node.position = _center(session.powerup_position)
+
+
 func _setup_hud() -> void:
 	# score tracker top left
 	_score_label.position = Vector2(24, 18)
@@ -143,13 +183,16 @@ func _draw_game_over() -> void:
 
 
 func _restart_game() -> void:
-	session = Session.new(GRID)
+	game_number = wrapi(game_number + 1, 0, 4)
+	session = Session.new(GRID, game_number)
 	_clock = 0.0
 	_game_over_label.visible = false
 	camera.position = _center(session.dragon.body[0]) + CAMERA_OFFSET
 	_draw_dragon()
 	_draw_food()
 	_draw_hud()
+	stage.queue_free()
+	_build_stage()
 
 
 func _center(cell: Vector2i) -> Vector3:

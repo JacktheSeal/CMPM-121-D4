@@ -1,8 +1,5 @@
 # Design
 
-Fill this in as you go. Your partner, future teammates, and the review bot read it
-to learn where your project is headed. Replace each _italic prompt_.
-
 ## Target
 
 The main creature of this game is a **sea serpent**, who lives in the **deep blue ocean** and preys upon **boats** that happen to cross its path. Playing should feel like you're snatching up boats one by one, ruling the seas as its king.
@@ -11,10 +8,10 @@ The main creature of this game is a **sea serpent**, who lives in the **deep blu
 
 Two items from two different groups (see the D4 guide's "The menu" tab).
 
-| Item | Group | Done when (in your words) |
-| --- | --- | --- |
-| _item_ | _group_ | _what you will be able to show_ |
-| _item_ | _group_ | _what you will be able to show_ |
+| Item | Group | Done when (in your words) | Done when (in guide's words) 
+| --- | --- | --- | --- |
+| Levels in Text Files | Language | A new level can be added simply by adding a new .txt file to levels, nothing else required. | a parser test loads every level, and a test checks something that makes a level playable |
+| Powerups | Systems | A new powerup doesn't require any rules changes other than what it modifies (ex. speed buff modifies speed), and the powerups each demonstrate their expected results when tested. | adding a fourth needs no change to the rules beyond registering it (the open/closed principle), and each has a test
 
 ## Words we use
 
@@ -23,14 +20,13 @@ already here from the starter; keep them accurate as you change things.
 
 | Word | Meaning | In code |
 | --- | --- | --- |
-| food | used to represent what the dragon eats to grow in length | __________ |
 | qued_growth | used to represent dragon length that has not been displayed yet | `int` |
 | cell | one square of the grid | `Vector2i` |
 | session | one run at the game, from the first tick until it ends; owns the board and the dragon | `Session` in `core/session.gd` |
 | tick | one step of the rules; the dragon moves one cell | `Session.tick()`, `Dragon.tick()` |
 | tile kind | what a cell is made of, such as `floor` or `wall` | `Board.TILES`, `TILES` in `tools/build_art.py` |
 | piece | one model in the kit: head, straight, turn, tail | `Kit.Piece`, `PIECES` in `tools/build_art.py` |
-| _word_ | _meaning_ | _where_ |
+| powerup | used to represent a specific modifier to player/game behavior | `session.gd`, `powerupManager.gd`, `powerup.gd` and its related files in `core/powerups`.
 
 ## Where things live
 
@@ -65,4 +61,4 @@ versions we run (Godot 4.7, Blender 5.2). Add a row when a decision depends on o
 
 | Claim | Source (link) | How we checked it |
 | --- | --- | --- |
-| Metallic Material Property | [The importer supports Metal/Rough PBR (core glTF), Spec/Gloss PBR (KHR_materials_pbrSpecularGlossiness) and some extension materials.](https://docs.blender.org/manual/en/5.2/addons/scene_gltf2.html) | We built the material with and without the property and noted that the metallic effect was added when added to the code.
+| Metallic Material Property Successfully Imports | [The importer supports Metal/Rough PBR (core glTF), Spec/Gloss PBR (KHR_materials_pbrSpecularGlossiness) and some extension materials.](https://docs.blender.org/manual/en/5.2/addons/scene_gltf2.html) | We built the material with and without the property and noted that the metallic effect was added when added to the code.

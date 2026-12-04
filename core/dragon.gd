@@ -14,6 +14,8 @@ func _init(grid_size: Vector2i, length := 4) -> void:
 	size = grid_size
 	@warning_ignore("integer_division")  # the middle cell, rounded down, on purpose
 	var start := grid_size / 2
+	#body.append(start)  # has to add head
+	#grow(length - 1)
 	for i in length:
 		body.append(start - heading * i)
 

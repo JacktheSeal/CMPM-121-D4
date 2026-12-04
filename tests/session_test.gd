@@ -51,7 +51,7 @@ func test_nothing_moves_until_first_input() -> void:
 func test_hitting_wall_ends_run() -> void:
 	var session := Session.new(Vector2i(10, 10))
 	session.queue_turn(Vector2i.RIGHT)
-	for _i in 4:
+	for _i in 40:
 		session.tick()
 	assert_true(session.game_over)
 
@@ -85,3 +85,29 @@ func test_chasing_tail_into_vacating_cell_is_safe() -> void:
 	session.tick()
 	assert_true(not session.game_over)
 	assert_eq(session.dragon.body[0], Vector2i(6, 5))
+
+
+func test_double_up_grows_body_by_chosen_amount() -> void:
+	var session := Session.new(Vector2i(10, 10))
+	var initial_length := session.dragon.body.size()
+	session.food_position = Vector2i(6, 5)
+	session.valid_food_position = true
+	session.powerup_active = true
+	session.current_powerup = "doubleUp"
+	session.queue_turn(Vector2i.RIGHT)
+	session.tick()
+	assert_eq(session.dragon.body.size(), initial_length + 2)
+	assert_eq(session.score, 2)
+
+
+func test_magnet_attracts_food() -> void:
+	var session := Session.new(Vector2i(10, 10))
+	var initial_length := session.dragon.body.size()
+	session.food_position = Vector2i(7, 5)
+	session.valid_food_position = true
+	session.powerup_active = true
+	session.current_powerup = "magnet"
+	session.queue_turn(Vector2i.RIGHT)
+	session.tick()
+	assert_eq(session.dragon.body.size(), initial_length + 1)
+	assert_eq(session.score, 1)

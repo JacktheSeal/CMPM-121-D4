@@ -8,6 +8,7 @@ extends RefCounted
 const TILES := {
 	"floor": {"solid": false},
 	"wall": {"solid": true},
+	"block": {"solid": true},
 }
 
 var size: Vector2i
@@ -23,6 +24,10 @@ static func bordered(grid_size: Vector2i) -> Board:
 			var edge := x == 0 or y == 0 or x == grid_size.x - 1 or y == grid_size.y - 1
 			board.tiles[Vector2i(x, y)] = "wall" if edge else "floor"
 	return board
+
+
+func set_wall(cell: Vector2i):
+	tiles[cell] = "wall"
 
 
 func kind_at(cell: Vector2i) -> String:
