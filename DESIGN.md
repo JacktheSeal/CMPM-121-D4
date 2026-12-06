@@ -35,7 +35,7 @@ Drawing happens in build_art.py. It uses a voxel engine to take text and turn it
 
 ## Adding a tile kind
 
-In order to add a tile kind, you'd first want to build it in `build_art.py`. You'd start by creating a `build_...` function, then add it to the kit as an entry in `TILES`. Then, you'd want to update the `.txt` files of whatever levels you want to add the tiles in, inside of `./core/levels`. In the legend of the files, you'd add the tile type and a reference character, and then in the level text itself, you could adjust the placement of tiles. Afterwards, it should work! The most important part is to ensure that the name of the tile in the level txt file matches that of the one given inside of `TILES`. So if you write `"spikes"` in `TILES`, the legend in the level should say `spikes`.
+In order to add a tile kind, you'd first want to build it in `build_art.py`. You'd start by creating a `build_...` function, then add it to the kit as an entry in `TILES`. Then, you'd want to update the `.txt` files of whatever levels you want to add the tiles in, inside of `./core/levels`. In the legend of the files, you'd add the tile type and a reference character, and then in the level text itself, you could adjust the placement of tiles. You should then add a line to the `TILES` in `board.gd` describing what the tile actually means to the rules. The most important part is to ensure that the name of the tile in the level txt file matches that of the one given inside of `TILES`. So if you write `"spikes"` in `TILES`, the legend in the level should say `spikes`.
 
 ## Patterns, and what they bought us
 
