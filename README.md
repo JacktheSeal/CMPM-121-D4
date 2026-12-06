@@ -1,8 +1,18 @@
-# D4 dev starter (proof of concept)
+# Boat Eater
 
-A voxel dragon on a grid, snake rules: Godot and Blender, driven from text, with the same task
-habits as D3. The dragon moves and turns; food, growth, and collisions are yours to add,
-in `core/session.gd`.
+## Link to Playable Game: <https://jacktheseal.github.io/CMPM-121-D4/>
+
+## How to Play
+A voxel serpent on a grid, snake rules. Use the arrow keys to move around. Pick up food to grow and increase your size, and powerups to cause special effects including a speed up, double growth, and increased collection size.
+
+## How to Run
+To run the game on the web, simply click the playable link. To run the game on your computer, clone the repo onto your computer, open it (ensuring that you've setup deno already), and run deno task dev. This should open a local port that you can play the game on.
+
+## Adding a tile kind (example)
+
+In order to add a tile kind, you'd first want to build it in `build_art.py`. You'd start by creating a `build_...` function, then add it to the kit as an entry in `TILES`. Then, you'd want to update the `.txt` files of whatever levels you want to add the tiles in, inside of `./core/levels`. In the legend of the files, you'd add the tile type and a reference character, and then in the level text itself, you could adjust the placement of tiles. Afterwards, it should work! The most important part is to ensure that the name of the tile in the level txt file matches that of the one given inside of `TILES`. So if you write `"spikes"` in `TILES`, the legend in the level should say `spikes`.
+
+## Development Commands and Pre-Existing README Project Notes
 
 | You want to | Run | What happens |
 | --- | --- | --- |

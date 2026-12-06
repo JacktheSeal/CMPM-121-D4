@@ -17,6 +17,7 @@ func _init() -> void:
 func register_powerup(id: String, powerup: PowerupPrefab) -> void:
 	powerups[id] = powerup
 
+
 func get_random_powerup(rand: RandomNumberGenerator) -> String:
 	var keys = powerups.keys()
 	var index = rand.randi_range(0, keys.size() - 1)
